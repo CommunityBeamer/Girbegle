@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Girbegle — Meet Anyone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0D0C0B;
+  --surface:   #161513;
+  --surface2:  #1F1D1A;
+  --border:    #2A2724;
+  --border2:   #343130;
+  --coral:     #FF5433;
+  --coral-dim: rgba(255,84,51,.14);
+  --coral-mid: rgba(255,84,51,.28);
+  --text:      #F0EAE2;
+  --text2:     #8C8480;
+  --text3:     #5A5652;
+  --green:     #3CB878;
+  --green-dim: rgba(60,184,120,.14);
+  --amber:     #E8973A;
+  --blue:      #5B9CF6;
+  --blue-dim:  rgba(91,156,246,.14);
+  --red:       #E05050;
+  --red-dim:   rgba(224,80,80,.14);
+  --r:         12px;
+  --r-sm:      8px;
+  --r-xs:      6px;
+  --r-pill:    999px;
+  --shadow:    0 2px 16px rgba(0,0,0,.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.6);
+}
+
+html, body {
+  height: 100%;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.page.hidden { opacity: 0; pointer-events: none; transform: translateY(10px); }
+
+.serif { font-family: 'Fraunces', serif; }
+
+a { color: var(--text3); text-decoration: none; }
+a:hover { color: var(--text2); }
+
+
+#home {
+  overflow-y: auto;
+  align-items: center;
+  padding: 0 1.2rem 4rem;
+  background: var(--bg);
+}
+
+#home::before {
+  content: '';
+  position: fixed;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(ellipse at center, rgba(255,84,51,.07) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.home-nav {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 480px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.6rem 0 0;
+  margin: 0 auto;
+}
+
+.wordmark {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.wordmark em { font-style: italic; color: var(--coral); }
+
+.online-pill {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 5px 13px;
+  font-size: .73rem; color: var(--text2);
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.online-pill:hover { border-color: var(--border2); }
+
+.pulse-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  animation: pulseGlow 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(60,184,120,.4); }
+  50% { opacity: .7; box-shadow: 0 0 0 4px rgba(60,184,120,0); }
+}
+
+.home-hero {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 480px;
+  margin: 3rem auto 0;
+  display: flex; flex-direction: column;
+  gap: .7rem;
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--coral-dim);
+  border: 1px solid var(--coral-mid);
+  border-radius: var(--r-pill);
+  padding: 4px 13px;
+  font-size: .72rem; color: var(--coral);
+  font-weight: 500; width: fit-content;
+  letter-spacing: .03em;
+}
+
+.hero-h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 3rem; line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-weight: 600;
+}
+.hero-h1 em { font-style: italic; color: var(--coral); }
+
+.hero-sub {
+  font-size: .93rem; color: var(--text2);
+  font-weight: 300; line-height: 1.6;
+  max-width: 360px;
+}
+
+.home-card {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 480px;
+  margin: 1.8rem auto 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.5rem;
+  display: flex; flex-direction: column;
+  gap: 1.4rem;
+  box-shadow: var(--shadow);
+}
+
+.field-label {
+  font-size: .71rem; font-weight: 600;
+  color: var(--text3); letter-spacing: .07em;
+  text-transform: uppercase; margin-bottom: .5rem;
+}
+
+.mode-toggle {
+  display: flex;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  gap: 2px;
+  position: relative;
+}
+
+.mode-opt {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 0;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  font-size: .88rem; font-weight: 500;
+  color: var(--text3);
+  transition: color .2s;
+  user-select: none;
+  position: relative; z-index: 1;
+}
+.mode-opt svg { width: 15px; height: 15px; opacity: .6; transition: opacity .2s; flex-shrink: 0; }
+.mode-opt.selected { color: var(--text); }
+.mode-opt.selected svg { opacity: 1; }
+
+.mode-slider {
+  position: absolute;
+  top: 3px; bottom: 3px;
+  width: calc(50% - 3px);
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r-pill);
+  box-shadow: 0 1px 6px rgba(0,0,0,.35);
+  transition: transform .22s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+.mode-slider.text { transform: translateX(calc(100% + 2px)); }
+
+.interests-wrap {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: .55rem .75rem;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  cursor: text; min-height: 46px;
+  transition: border-color .18s;
+}
+.interests-wrap:focus-within { border-color: var(--border2); }
+
+.chip {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  border-radius: var(--r-pill);
+  padding: 3px 8px 3px 10px;
+  font-size: .77rem; font-weight: 400;
+  display: flex; align-items: center; gap: 4px;
+}
+.chip-x {
+  background: none; border: none; color: var(--text3);
+  cursor: pointer; font-size: .85rem; line-height: 1;
+  padding: 0; opacity: .7; display: flex; align-items: center;
+}
+.chip-x:hover { opacity: 1; color: var(--text); }
+
+#interestInput {
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: .87rem;
+  min-width: 90px; flex: 1;
+  font-family: 'DM Sans', sans-serif;
+}
+#interestInput::placeholder { color: var(--text3); }
+
+.suggest-row {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  margin-top: -.3rem;
+}
+.suggest-chip {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 3px 11px;
+  font-size: .74rem; color: var(--text3);
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.suggest-chip:hover { border-color: var(--border2); color: var(--text2); background: var(--surface2); }
+.suggest-chip.used { opacity: .3; pointer-events: none; }
+
+.start-btn {
+  width: 100%; padding: 14px;
+  background: var(--coral); color: #fff;
+  border: none; border-radius: var(--r-sm);
+  font-size: .95rem; font-weight: 600; cursor: pointer;
+  letter-spacing: .015em;
+  font-family: 'DM Sans', sans-serif;
+  position: relative; overflow: hidden;
+  transition: background .2s, box-shadow .2s, transform .12s;
+  box-shadow: 0 4px 22px rgba(255,84,51,.28), inset 0 1px 0 rgba(255,255,255,.12);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.start-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.18) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform .55s ease;
+}
+.start-btn:hover { background: #e84820; box-shadow: 0 6px 30px rgba(255,84,51,.4), inset 0 1px 0 rgba(255,255,255,.14); }
+.start-btn:hover::after { transform: translateX(100%); }
+.start-btn:active { transform: scale(.987); }
+.start-btn svg { width: 16px; height: 16px; transition: transform .2s; }
+.start-btn:hover svg { transform: translateX(3px); }
+
+.home-footer {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 480px;
+  margin: 1.2rem auto 0;
+  font-size: .71rem; color: var(--text3);
+  text-align: center; line-height: 1.7;
+}
+
+.users-preview {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 480px;
+  margin: 1.4rem auto 0;
+  display: flex; flex-direction: column; gap: .6rem;
+}
+.up-label {
+  font-size: .7rem; font-weight: 600; color: var(--text3);
+  letter-spacing: .07em; text-transform: uppercase;
+}
+.up-grid {
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.up-tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 3px 11px;
+  font-size: .74rem; color: var(--text2);
+}
+
+
+#chat { background: var(--bg); }
+
+.topbar {
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 1.1rem; gap: .85rem;
+  flex-shrink: 0;
+}
+
+.topbar-wordmark {
+  font-family: 'Fraunces', serif;
+  font-size: 1.2rem; color: var(--text);
+  font-weight: 600; flex-shrink: 0;
+}
+.topbar-wordmark em { font-style: italic; color: var(--coral); }
+
+.status-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 4px 12px;
+  font-size: .73rem; color: var(--text2);
+  transition: background .2s, border-color .2s;
+}
+.status-badge.offline {
+  border-color: var(--red);
+  background: var(--red-dim);
+  color: var(--red);
+}
+
+.s-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text3); flex-shrink: 0;
+}
+.s-dot.connecting { background: var(--amber); animation: pulseGlow 1s infinite; }
+.s-dot.searching  { background: var(--blue); animation: pulseGlow .8s infinite; }
+.s-dot.connected  { background: var(--green); }
+.s-dot.offline    { background: var(--red); }
+
+.topbar-right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+
+.online-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 4px 11px;
+  font-size: .72rem; color: var(--text2);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+.online-badge:hover { border-color: var(--border2); background: var(--surface); }
+
+.tb-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 5px 12px;
+  font-size: .78rem; color: var(--text2); cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.tb-btn:hover { background: var(--surface); border-color: var(--border2); color: var(--text); }
+.tb-btn.warn:hover { border-color: rgba(224,80,80,.5); color: var(--red); background: var(--red-dim); }
+
+.chat-body {
+  flex: 1; display: flex; min-height: 0; overflow: hidden;
+}
+
+.video-col {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column;
+  padding: 10px 8px 10px 10px; gap: 9px;
+}
+
+.video-grid {
+  flex: 1; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 9px; min-height: 0;
+}
+
+.vbox {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow);
+}
+
+.vbox video {
+  width: 100%; height: 100%;
+  object-fit: cover; display: none;
+}
+
+.vbox-placeholder {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 10px;
+  color: var(--text3); font-size: .8rem;
+}
+.vbox-placeholder svg { opacity: .25; }
+
+.vlabel {
+  position: absolute; bottom: 9px; left: 10px;
+  background: rgba(13,12,11,.7);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 2px 10px; font-size: .7rem;
+  color: var(--text2); font-weight: 500;
+}
+
+.search-cover {
+  position: absolute; inset: 0;
+  background: var(--surface);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s;
+}
+.search-cover.on { opacity: 1; pointer-events: auto; }
+
+.loader {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--border2);
+  border-top-color: var(--coral);
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.search-label { font-size: .8rem; color: var(--text3); }
+
+@keyframes fadeDisconnect {
+  0%   { opacity: 1; filter: blur(0px); transform: scale(1); }
+  100% { opacity: 0; filter: blur(8px); transform: scale(.96); }
+}
+.vbox.disconnecting video {
+  animation: fadeDisconnect .5s ease forwards;
+}
+
+.ctrl-row {
+  display: flex; gap: 7px;
+  justify-content: center; align-items: center;
+}
+
+.c-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+  cursor: pointer; color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, border-color .15s, color .15s;
+  box-shadow: var(--shadow);
+}
+.c-btn svg { width: 16px; height: 16px; }
+.c-btn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+.c-btn.muted { background: var(--red-dim); border-color: rgba(224,80,80,.4); color: var(--red); }
+
+.act-row { display: flex; gap: 8px; }
+
+.a-next {
+  flex: 1; padding: 10px;
+  border-radius: var(--r-sm);
+  background: var(--coral); color: #fff;
+  border: none; font-size: .88rem; font-weight: 600;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: background .15s, box-shadow .15s;
+  box-shadow: 0 3px 14px rgba(255,84,51,.25);
+}
+.a-next:hover:not(:disabled) { background: #e6421f; box-shadow: 0 4px 18px rgba(255,84,51,.35); }
+.a-next:disabled {
+  background: var(--surface2); color: var(--text3);
+  border: 1px solid var(--border); cursor: not-allowed;
+  box-shadow: none;
+}
+
+.a-stop {
+  flex: 1; padding: 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface); color: var(--text2);
+  border: 1px solid var(--border);
+  font-size: .88rem; font-weight: 500;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.a-stop:hover { background: var(--red-dim); color: var(--red); border-color: rgba(224,80,80,.4); }
+
+.chat-panel {
+  width: 290px; flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; flex-direction: column;
+}
+
+.panel-head {
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: .71rem; font-weight: 600;
+  color: var(--text3); letter-spacing: .06em;
+  text-transform: uppercase;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.msgs {
+  flex: 1; overflow-y: auto; padding: .9rem;
+  display: flex; flex-direction: column; gap: 5px;
+  scroll-behavior: smooth;
+}
+.msgs::-webkit-scrollbar { width: 3px; }
+.msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.m { display: flex; flex-direction: column; max-width: 86%; gap: 2px; }
+.m.you { align-self: flex-end; align-items: flex-end; }
+.m.them { align-self: flex-start; }
+.m.sys { align-self: center; max-width: 100%; }
+
+.m-bub {
+  padding: 7px 11px; border-radius: 10px;
+  font-size: .86rem; line-height: 1.48; word-break: break-word;
+}
+.m.you .m-bub { background: var(--coral); color: #fff; border-bottom-right-radius: 3px; }
+.m.them .m-bub { background: var(--surface2); color: var(--text); border-bottom-left-radius: 3px; border: 1px solid var(--border); }
+.m.sys .m-bub { background: none; color: var(--text3); font-size: .73rem; text-align: center; }
+
+.m-ts { font-size: .64rem; color: var(--text3); padding: 0 2px; }
+
+.typing-row { padding: 0 .9rem 4px; display: none; }
+.typing-row.on { display: flex; }
+.t-dots {
+  padding: 8px 11px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px; border-bottom-left-radius: 3px;
+  display: flex; gap: 3px; align-items: center;
+}
+.t-dots span {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--text3);
+  animation: tdBounce 1.1s ease-in-out infinite;
+}
+.t-dots span:nth-child(2) { animation-delay: .18s; }
+.t-dots span:nth-child(3) { animation-delay: .36s; }
+@keyframes tdBounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+.input-row {
+  padding: .75rem;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 7px; align-items: flex-end;
+  background: var(--surface);
+}
+
+#msgInput {
+  flex: 1;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 11px;
+  color: var(--text);
+  font-size: .86rem; resize: none;
+  max-height: 100px; outline: none;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.45;
+  transition: border-color .15s;
+}
+#msgInput:focus { border-color: var(--coral); background: var(--surface); }
+#msgInput::placeholder { color: var(--text3); }
+
+.send-btn {
+  width: 34px; height: 34px; flex-shrink: 0;
+  background: var(--coral); border: none;
+  border-radius: var(--r-sm); color: #fff;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.send-btn:hover { background: #e6421f; }
+
+
+.users-drawer {
+  position: fixed; top: 52px; right: 0; bottom: 0;
+  width: 240px; z-index: 100;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .25s cubic-bezier(.25,.1,.25,1);
+  box-shadow: -8px 0 32px rgba(0,0,0,.4);
+}
+.users-drawer.open { transform: translateX(0); }
+.users-drawer-head {
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.users-drawer-title {
+  font-size: .72rem; font-weight: 600;
+  color: var(--text3); letter-spacing: .06em; text-transform: uppercase;
+}
+.ud-close {
+  background: none; border: none; color: var(--text3);
+  cursor: pointer; font-size: 1.1rem; line-height: 1;
+  padding: 0; transition: color .15s;
+}
+.ud-close:hover { color: var(--text); }
+.users-list {
+  flex: 1; overflow-y: auto; padding: .75rem;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.users-list::-webkit-scrollbar { width: 3px; }
+.users-list::-webkit-scrollbar-thumb { background: var(--border); }
+.u-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: var(--r-xs);
+}
+.u-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); flex-shrink: 0;
+}
+.u-name { font-size: .8rem; color: var(--text2); }
+
+.toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: var(--surface2); color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: var(--r-sm);
+  padding: 8px 16px; font-size: .81rem;
+  opacity: 0; transition: all .25s;
+  pointer-events: none; z-index: 9999;
+  white-space: nowrap; box-shadow: var(--shadow);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.offline-banner {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: var(--red); color: #fff;
+  text-align: center; font-size: .8rem; font-weight: 500;
+  padding: 7px; z-index: 999;
+  transform: translateY(-100%);
+  transition: transform .25s;
+}
+.offline-banner.show { transform: translateY(0); }
+
+@media (max-width: 680px) {
+  .video-grid { grid-template-columns: 1fr; }
+  .chat-panel { width: 100%; border-left: none; border-top: 1px solid var(--border); max-height: 38vh; }
+  .chat-body { flex-direction: column; }
+  .hero-h1 { font-size: 2.4rem; }
+  .users-drawer { width: 100%; top: 52px; }
+}
+</style>
+</head>
+<body>
+
+<div class="offline-banner" id="offlineBanner">Connection lost — reconnecting…</div>
+
+<div id="home" class="page">
+  <nav class="home-nav">
+    <span class="wordmark">Girb<em>egle</em></span>
+    <div class="online-pill" id="homeOnlinePill">
+      <div class="pulse-dot"></div>
+      <span id="homeOnlineText">Connecting…</span>
+    </div>
+  </nav>
+
+  <div class="home-hero">
+    <div class="hero-tag">✦ Live now</div>
+    <h1 class="hero-h1">Meet a <em>stranger,</em><br/>start talking.</h1>
+    <p class="hero-sub">Random video and text chats with real people, instantly. No account needed.</p>
+  </div>
+
+  <div class="home-card">
+    <div>
+      <div class="field-label">Mode</div>
+      <div class="mode-toggle" id="modeToggle">
+        <div class="mode-slider" id="modeSlider"></div>
+        <div class="mode-opt selected" data-mode="video" id="modeVideo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Video
+        </div>
+        <div class="mode-opt" data-mode="text" id="modeText">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Text
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="field-label">Interests</div>
+      <div class="interests-wrap" id="interestWrap">
+        <div id="chips"></div>
+        <input id="interestInput" placeholder="Type a topic, press Enter…" maxlength="30" />
+      </div>
+      <div class="suggest-row" id="suggestRow" style="margin-top:.6rem;">
+        <button class="suggest-chip" data-val="gaming">gaming</button>
+        <button class="suggest-chip" data-val="music">music</button>
+        <button class="suggest-chip" data-val="movies">movies</button>
+        <button class="suggest-chip" data-val="tech">tech</button>
+        <button class="suggest-chip" data-val="anime">anime</button>
+        <button class="suggest-chip" data-val="art">art</button>
+        <button class="suggest-chip" data-val="sports">sports</button>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">
+      Start chatting
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+
+  <div class="users-preview" id="usersPreview">
+    <div class="up-label">Who's online</div>
+    <div class="up-grid" id="upGrid"></div>
+  </div>
+
+  <p class="home-footer">
+    By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.<br/>
+    You must be 18 or older to use Girbegle.
+  </p>
+</div>
+
+<div id="chat" class="page hidden">
+  <div class="topbar">
+    <span class="topbar-wordmark">Girb<em>egle</em></span>
+    <div class="status-badge" id="statusBadge">
+      <div class="s-dot connecting" id="sDot"></div>
+      <span id="sText">Searching…</span>
+    </div>
+    <div class="topbar-right">
+      <div class="online-badge" id="onlineBadge">
+        <div class="pulse-dot" style="width:6px;height:6px;"></div>
+        <span id="onlineText">—</span>
+      </div>
+      <button class="tb-btn" id="btnHome">← Home</button>
+      <button class="tb-btn warn" id="reportBtn">⚑ Report</button>
+    </div>
+  </div>
+
+  <div class="chat-body">
+    <div class="video-col">
+      <div class="video-grid">
+
+        <div class="vbox" id="stBox">
+          <div class="vbox-placeholder" id="stPh">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span>Waiting for stranger</span>
+          </div>
+          <video id="remoteVid" autoplay playsinline></video>
+          <div class="vlabel" id="strangerLabel">Stranger</div>
+          <div class="search-cover on" id="searchCover">
+            <div class="loader"></div>
+            <span class="search-label">Finding someone…</span>
+          </div>
+        </div>
+
+        <div class="vbox">
+          <div class="vbox-placeholder" id="myPh">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="2" y="7" width="20" height="14" rx="2"/>
+              <path d="M16 3l-4 4-4-4"/>
+            </svg>
+            <span>Camera off</span>
+          </div>
+          <video id="localVid" autoplay playsinline muted></video>
+          <div class="vlabel">You</div>
+        </div>
+
+      </div>
+
+      <div class="ctrl-row">
+        <button class="c-btn" id="micBtn" title="Toggle microphone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+        <button class="c-btn" id="muteBtn" title="Mute stranger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="act-row">
+        <button class="a-next" id="btnNext">⟳ Next stranger</button>
+        <button class="a-stop" id="btnStop">✕ Stop</button>
+      </div>
+    </div>
+
+    <div class="chat-panel">
+      <div class="panel-head">
+        <span>Messages</span>
+        <span id="cCount" style="font-size:.68rem;font-weight:400;color:var(--text3);"></span>
+      </div>
+      <div class="msgs" id="msgs">
+        <div class="m sys"><div class="m-bub">🔒 Chats are not recorded</div></div>
+      </div>
+      <div class="typing-row" id="typingRow">
+        <div class="t-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="input-row">
+        <textarea id="msgInput" rows="1" placeholder="Message…" maxlength="500"></textarea>
+        <button class="send-btn" id="sendBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="users-drawer" id="usersDrawer">
+  <div class="users-drawer-head">
+    <span class="users-drawer-title">Online Now</span>
+    <button class="ud-close" id="udClose">✕</button>
+  </div>
+  <div class="users-list" id="usersList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+// ── !! SWAP THIS WITH YOUR RENDER URL AFTER DEPLOYING !! ─────────────────────
+const BACKEND_URL = 'https://YOUR-APP-NAME.onrender.com';
+// ─────────────────────────────────────────────────────────────────────────────
+</script>
+<script src="https://unpkg.com/socket.io-client@4.7.2/dist/socket.io.min.js"></script>
+<script>
+let socket, peer, activeCall, localStream;
+let chatMode = 'video';
+let interests = [];
+let micOn = true, stMuted = false;
+let typingTmr, isTyping = false;
+let partnerId = null;
+let nextCooldown = false;
+let cooldownInterval = null;
+let allUsers = [];
+
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+initHomeSocket();
+
+document.querySelectorAll('.mode-opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('.mode-opt').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    chatMode = opt.dataset.mode;
+    $('modeSlider').className = 'mode-slider' + (chatMode === 'text' ? ' text' : '');
+  });
+});
+
+document.querySelectorAll('.suggest-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = btn.dataset.val;
+    if (!interests.includes(val) && interests.length < 8) {
+      interests.push(val);
+      renderChips();
+      btn.classList.add('used');
+    }
+  });
+});
+
+const iInput = $('interestInput');
+$('interestWrap').addEventListener('click', () => iInput.focus());
+
+iInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const v = iInput.value.trim();
+    if (v && !interests.includes(v) && interests.length < 8) {
+      interests.push(v);
+      renderChips();
+    }
+    iInput.value = '';
+  }
+  if (e.key === 'Backspace' && !iInput.value && interests.length) {
+    interests.pop();
+    renderChips();
+  }
+});
+
+function renderChips() {
+  $('chips').innerHTML = interests.map((t, i) =>
+    `<div class="chip">${esc(t)}<button class="chip-x" data-i="${i}">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button></div>`
+  ).join('');
+  $('chips').querySelectorAll('.chip-x').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const removed = interests.splice(+btn.dataset.i, 1)[0];
+      renderChips();
+      document.querySelectorAll('.suggest-chip').forEach(sc => {
+        if (sc.dataset.val === removed) sc.classList.remove('used');
+      });
+    });
+  });
+}
+
+$('startBtn').addEventListener('click', startChat);
+$('btnNext').addEventListener('click', nextStranger);
+$('btnStop').addEventListener('click', goHome);
+$('btnHome').addEventListener('click', goHome);
+$('sendBtn').addEventListener('click', sendMsg);
+$('micBtn').addEventListener('click', toggleMic);
+$('muteBtn').addEventListener('click', muteStranger);
+$('reportBtn').addEventListener('click', () => {
+  if (socket && partnerId) {
+    socket.emit('report');
+    showToast('Reported. Finding next stranger…');
+    setTimeout(nextStranger, 800);
+  }
+});
+$('onlineBadge').addEventListener('click', toggleUsersDrawer);
+$('udClose').addEventListener('click', toggleUsersDrawer);
+
+$('msgInput').addEventListener('input', onType);
+$('msgInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+
+async function startChat() {
+  showPage('chat');
+  attachChatListeners();
+
+  if (chatMode === 'video') {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const lv = $('localVid');
+      lv.srcObject = localStream;
+      lv.style.display = 'block';
+      $('myPh').style.display = 'none';
+    } catch {
+      addSys('⚠ Camera access denied — switching to text mode');
+      chatMode = 'text';
+    }
+  }
+
+  initPeer();
+  setStatus('searching', 'Searching…');
+}
+
+function initHomeSocket() {
+  socket = io(BACKEND_URL, { transports: ['websocket', 'polling'] });
+
+  socket.on('connect', () => {
+    $('offlineBanner').classList.remove('show');
+    socket.emit('get-count');
+  });
+
+  socket.on('online-count', n => updateOnlineDisplay(n));
+
+  socket.on('users-list', users => {
+    allUsers = users;
+    renderUsersList();
+    updateUsersPreview();
+  });
+}
+
+function attachChatListeners() {
+  $('statusBadge').classList.remove('offline');
+
+  socket.on('disconnect', () => {
+    $('offlineBanner').classList.add('show');
+    $('statusBadge').classList.add('offline');
+    setStatus('offline', 'Disconnected');
+  });
+
+  socket.on('reconnect', () => {
+    $('offlineBanner').classList.remove('show');
+    $('statusBadge').classList.remove('offline');
+    setStatus('searching', 'Reconnected. Searching…');
+    if (peer?.id) socket.emit('find-match', { mode: chatMode, interests, peerId: peer.id });
+  });
+
+  socket.on('matched', ({ peerId, partnerHandle, initiator }) => {
+    partnerId = peerId;
+    $('strangerLabel').textContent = partnerHandle || 'Stranger';
+    setStatus('connected', 'Connected');
+    $('searchCover').classList.remove('on');
+    addSys(`🟢 Connected to <strong>${esc(partnerHandle || 'Stranger')}</strong> — say hello!`);
+    if (initiator) callPeer(peerId);
+  });
+
+  socket.on('peer-disconnected', () => {
+    triggerDisconnectFade();
+    addSys('🔴 Stranger disconnected.');
+    setStatus('searching', 'Finding another stranger…');
+    partnerId = null;
+    if (activeCall) { activeCall.close(); activeCall = null; }
+    setTimeout(() => {
+      $('searchCover').classList.add('on');
+      $('stBox').classList.remove('disconnecting');
+      socket.emit('find-match', { mode: chatMode, interests, peerId: peer?.id });
+    }, 600);
+  });
+
+  socket.on('chat-message', ({ text }) => {
+    clearTypingUI();
+    addMsg('them', text);
+  });
+
+  socket.on('typing', showTypingUI);
+  socket.on('stop-typing', clearTypingUI);
+}
+
+function triggerDisconnectFade() {
+  const rv = $('remoteVid');
+  if (rv.style.display !== 'none') {
+    $('stBox').classList.add('disconnecting');
+    setTimeout(() => {
+      rv.style.display = 'none';
+      rv.srcObject = null;
+      $('stPh').style.display = 'flex';
+    }, 500);
+  }
+}
+
+function updateOnlineDisplay(n) {
+  const label = Number(n).toLocaleString() + ' online';
+  $('onlineText').textContent = label;
+  $('homeOnlineText').textContent = label;
+}
+
+function renderUsersList() {
+  $('usersList').innerHTML = allUsers.map(h =>
+    `<div class="u-row"><div class="u-dot"></div><span class="u-name">${esc(h)}</span></div>`
+  ).join('');
+}
+
+function updateUsersPreview() {
+  const preview = allUsers.slice(0, 12);
+  $('upGrid').innerHTML = preview.map(h =>
+    `<div class="up-tag">${esc(h)}</div>`
+  ).join('') + (allUsers.length > 12 ? `<div class="up-tag">+${allUsers.length - 12} more</div>` : '');
+}
+
+function toggleUsersDrawer() {
+  $('usersDrawer').classList.toggle('open');
+}
+
+function initPeer() {
+  const url = new URL(BACKEND_URL);
+  peer = new Peer(undefined, {
+    host: url.hostname,
+    port: url.port || (url.protocol === 'https:' ? 443 : 80),
+    path: '/peerjs',
+    secure: url.protocol === 'https:',
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    }
+  });
+
+  peer.on('open', id => {
+    socket.emit('find-match', { mode: chatMode, interests, peerId: id });
+  });
+
+  peer.on('call', call => {
+    activeCall = call;
+    call.answer(localStream || undefined);
+    call.on('stream', s => showRemote(s));
+    call.on('close', () => { $('remoteVid').style.display = 'none'; });
+  });
+
+  peer.on('error', () => {});
+}
+
+function callPeer(pid) {
+  if (!localStream) return;
+  const call = peer.call(pid, localStream);
+  activeCall = call;
+  call.on('stream', s => showRemote(s));
+}
+
+function showRemote(stream) {
+  const rv = $('remoteVid');
+  rv.srcObject = stream;
+  rv.style.display = 'block';
+  $('stPh').style.display = 'none';
+}
+
+function sendMsg() {
+  const el = $('msgInput');
+  const text = el.value.trim();
+  if (!text || !partnerId) return;
+  socket.emit('chat-message', { text });
+  addMsg('you', text);
+  el.value = '';
+  growInput(el);
+  socket.emit('stop-typing');
+  isTyping = false;
+}
+
+function addMsg(who, text) {
+  const el = $('msgs');
+  const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const d = document.createElement('div');
+  d.className = `m ${who}`;
+  d.innerHTML = `<div class="m-bub">${esc(text)}</div><div class="m-ts">${ts}</div>`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function addSys(html) {
+  const el = $('msgs');
+  const d = document.createElement('div');
+  d.className = 'm sys';
+  d.innerHTML = `<div class="m-bub">${html}</div>`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function onType() {
+  const el = $('msgInput');
+  growInput(el);
+  const len = el.value.length;
+  $('cCount').textContent = len ? `${len}/500` : '';
+  if (!isTyping && partnerId) { isTyping = true; socket.emit('typing'); }
+  clearTimeout(typingTmr);
+  typingTmr = setTimeout(() => {
+    isTyping = false;
+    if (socket) socket.emit('stop-typing');
+  }, 1500);
+}
+
+function growInput(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function showTypingUI() {
+  $('typingRow').classList.add('on');
+  $('msgs').scrollTop = 99999;
+}
+
+function clearTypingUI() {
+  $('typingRow').classList.remove('on');
+}
+
+function toggleMic() {
+  if (!localStream) return;
+  micOn = !micOn;
+  localStream.getAudioTracks().forEach(t => t.enabled = micOn);
+  $('micBtn').classList.toggle('muted', !micOn);
+  showToast(micOn ? 'Mic on' : 'Mic muted');
+}
+
+function muteStranger() {
+  const rv = $('remoteVid');
+  stMuted = !stMuted;
+  rv.muted = stMuted;
+  $('muteBtn').classList.toggle('muted', stMuted);
+  showToast(stMuted ? 'Stranger muted' : 'Stranger unmuted');
+}
+
+function nextStranger() {
+  if (nextCooldown) return;
+
+  if (activeCall) { activeCall.close(); activeCall = null; }
+  triggerDisconnectFade();
+
+  $('msgs').innerHTML = '<div class="m sys"><div class="m-bub">🔒 Chats are not recorded</div></div>';
+  partnerId = null;
+  $('strangerLabel').textContent = 'Stranger';
+  setStatus('searching', 'Finding another stranger…');
+
+  setTimeout(() => {
+    $('searchCover').classList.add('on');
+    $('stBox').classList.remove('disconnecting');
+    $('stPh').style.display = 'flex';
+    if (socket && peer?.id) socket.emit('find-match', { mode: chatMode, interests, peerId: peer.id });
+  }, 500);
+
+  nextCooldown = true;
+  const btn = $('btnNext');
+  btn.disabled = true;
+  let remaining = 2;
+  btn.textContent = `Wait ${remaining}s…`;
+
+  cooldownInterval = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) {
+      clearInterval(cooldownInterval);
+      nextCooldown = false;
+      btn.disabled = false;
+      btn.textContent = '⟳ Next stranger';
+    } else {
+      btn.textContent = `Wait ${remaining}s…`;
+    }
+  }, 1000);
+}
+
+function goHome() {
+  if (cooldownInterval) clearInterval(cooldownInterval);
+  nextCooldown = false;
+  if (activeCall) { activeCall.close(); activeCall = null; }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  if (peer) { peer.destroy(); peer = null; }
+  if (socket) { socket.disconnect(); socket = null; }
+
+  const lv = $('localVid'), rv = $('remoteVid');
+  lv.style.display = 'none'; lv.srcObject = null;
+  rv.style.display = 'none'; rv.srcObject = null;
+  $('myPh').style.display = 'flex';
+  $('stPh').style.display = 'flex';
+  $('stBox').classList.remove('disconnecting');
+  $('searchCover').classList.add('on');
+  $('offlineBanner').classList.remove('show');
+  $('statusBadge').classList.remove('offline');
+  $('usersDrawer').classList.remove('open');
+  $('btnNext').disabled = false;
+  $('btnNext').textContent = '⟳ Next stranger';
+
+  partnerId = null; isTyping = false;
+  showPage('home');
+  initHomeSocket();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+}
+
+function setStatus(state, text) {
+  $('sDot').className = `s-dot ${state}`;
+  $('sText').textContent = text;
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
